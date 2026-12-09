@@ -1,2 +1,3 @@
 package-lock.json
 src/database.types.ts
+supabase/config.jsonc
