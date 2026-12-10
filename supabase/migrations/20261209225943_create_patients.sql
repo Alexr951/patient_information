@@ -63,4 +63,7 @@ for insert to anon with check (true);
 create policy patients_anon_update on public.patients
 for update to anon using (true) with check (true);
 
-revoke delete, truncate on public.patients from anon, authenticated;
+create policy patients_anon_delete on public.patients
+for delete to anon using (true);
+
+revoke truncate on public.patients from anon, authenticated;

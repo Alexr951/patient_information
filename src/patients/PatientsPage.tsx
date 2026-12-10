@@ -1,6 +1,15 @@
+import { EditOutlined, PlusOutlined } from "@ant-design/icons";
 import { getDefaultSortOrder, useTable } from "@refinedev/antd";
 import type { CrudFilter, CrudSort } from "@refinedev/core";
-import { Card, Flex, Input, Table, Tag, type TableColumnsType } from "antd";
+import {
+  Button,
+  Card,
+  Flex,
+  Input,
+  Table,
+  Tag,
+  type TableColumnsType,
+} from "antd";
 import dayjs from "dayjs";
 import { Constants, type Enums, type Tables } from "../database.types.ts";
 import {
@@ -11,6 +20,10 @@ import {
   patientStatusColors,
   patientStatusLabels,
 } from "./patientDisplay.ts";
+import {
+  PatientFormDrawer,
+  usePatientDrawerForm,
+} from "./PatientFormDrawer.tsx";
 
 function isPatientStatus(value: unknown): value is Enums<"patient_status"> {
   return Constants.public.Enums.patient_status.some(
@@ -32,6 +45,7 @@ function patientColumns(
   filters: CrudFilter[],
   sorters: CrudSort[],
   today: string,
+  editPatient: (patientId: string) => void,
 ): TableColumnsType<Tables<"patients">> {
   return [
     {
@@ -74,6 +88,20 @@ function patientColumns(
       sortOrder: getDefaultSortOrder("created_at", sorters),
       render: (_, patient) => formatDateAdded(patient.created_at),
     },
+    {
+      title: "Actions",
+      fixed: "right",
+      render: (_, patient) => (
+        <Button
+          icon={<EditOutlined />}
+          onClick={() => {
+            editPatient(patient.id);
+          }}
+        >
+          Edit
+        </Button>
+      ),
+    },
   ];
 }
 
@@ -85,6 +113,8 @@ export function PatientsPage() {
     pagination: { pageSize: 20 },
     sorters: { initial: [{ field: "last_name", order: "asc" }] },
   });
+  const createDrawerForm = usePatientDrawerForm("create", "Patient added");
+  const editDrawerForm = usePatientDrawerForm("edit", "Patient updated");
   const today = dayjs().format("YYYY-MM-DD");
 
   function searchByLastName(lastName: string) {
@@ -109,13 +139,32 @@ export function PatientsPage() {
           onSearch={searchByLastName}
           style={{ maxWidth: 320 }}
         />
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={() => {
+            createDrawerForm.show();
+          }}
+        >
+          New patient
+        </Button>
       </Flex>
       <Table
         {...tableProps}
         pagination={{ ...tableProps.pagination, itemRender: undefined }}
         rowKey="id"
-        columns={patientColumns(filters, sorters, today)}
+        columns={patientColumns(filters, sorters, today, editDrawerForm.show)}
         scroll={{ x: "max-content" }}
+      />
+      <PatientFormDrawer
+        title="New patient"
+        drawerForm={createDrawerForm}
+        today={today}
+      />
+      <PatientFormDrawer
+        title="Edit patient"
+        drawerForm={editDrawerForm}
+        today={today}
       />
     </Card>
   );
