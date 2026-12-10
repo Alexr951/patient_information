@@ -9,10 +9,10 @@ export const patientStatusLabels: Record<Enums<"patient_status">, string> = {
 };
 
 export const patientStatusColors: Record<Enums<"patient_status">, string> = {
-  inquiry: "blue",
-  onboarding: "gold",
+  inquiry: "default",
+  onboarding: "blue",
   active: "green",
-  churned: "default",
+  churned: "red",
 };
 
 export const usStateNames: Record<Enums<"us_state">, string> = {

@@ -19,6 +19,7 @@ import {
   patientStatusColors,
   patientStatusLabels,
 } from "./patientDisplay.ts";
+import { PatientsHeader } from "./PatientsHeader.tsx";
 
 function isPatientStatus(value: unknown): value is Enums<"patient_status"> {
   return Constants.public.Enums.patient_status.some(
@@ -36,6 +37,19 @@ function selectedStatuses(
   return Array.isArray(value) ? value.filter(isPatientStatus) : null;
 }
 
+const nameColumnWidth = 256;
+
+function lastNameFilters(lastName: string): CrudFilter[] {
+  const trimmedLastName = lastName.trim();
+  return [
+    {
+      field: "last_name",
+      operator: "contains",
+      value: trimmedLastName === "" ? undefined : trimmedLastName,
+    },
+  ];
+}
+
 function patientColumns(
   filters: CrudFilter[],
   sorters: CrudSort[],
@@ -45,6 +59,7 @@ function patientColumns(
     {
       title: "Name",
       dataIndex: "last_name",
+      width: nameColumnWidth,
       sorter: true,
       sortOrder: getDefaultSortOrder("last_name", sorters),
       render: (_, patient) => formatPatientName(patient),
@@ -115,33 +130,36 @@ export function PatientsTable({
   const pagination = { ...tableProps.pagination, itemRender: undefined };
 
   function searchByLastName(lastName: string) {
-    const trimmedLastName = lastName.trim();
-    setFilters([
-      {
-        field: "last_name",
-        operator: "contains",
-        value: trimmedLastName === "" ? undefined : trimmedLastName,
-      },
-    ]);
+    setFilters(lastNameFilters(lastName));
     setCurrentPage(1);
   }
 
   return (
-    <Card>
+    <>
       <Flex
         justify="space-between"
-        align="center"
+        align="end"
         gap="middle"
         wrap
         style={{ marginBottom: 16 }}
       >
-        <Flex gap="small" wrap>
+        <PatientsHeader />
+        <Pagination {...pagination} onChange={setCurrentPage} />
+      </Flex>
+      <Card>
+        <Flex
+          justify="space-between"
+          align="center"
+          gap="middle"
+          wrap
+          style={{ marginBottom: 16 }}
+        >
           <Input.Search
             placeholder="Search by last name"
             aria-label="Search by last name"
             allowClear
             onSearch={searchByLastName}
-            style={{ width: 280 }}
+            style={{ width: nameColumnWidth }}
           />
           <Button
             type="primary"
@@ -151,15 +169,17 @@ export function PatientsTable({
             New patient
           </Button>
         </Flex>
+        <Table
+          {...tableProps}
+          pagination={{ ...pagination, position: ["none"] }}
+          rowKey="id"
+          columns={patientColumns(filters, sorters, editPatient)}
+          scroll={{ x: "max-content" }}
+        />
+      </Card>
+      <Flex justify="end" style={{ marginTop: 16 }}>
         <Pagination {...pagination} onChange={setCurrentPage} />
       </Flex>
-      <Table
-        {...tableProps}
-        pagination={pagination}
-        rowKey="id"
-        columns={patientColumns(filters, sorters, editPatient)}
-        scroll={{ x: "max-content" }}
-      />
-    </Card>
+    </>
   );
 }

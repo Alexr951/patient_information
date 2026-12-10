@@ -1,6 +1,6 @@
 # Patient Information
 
-A single-page web app for providers to add, view, edit and delete patient records, backed by a local Supabase (Postgres) database.
+A single-page web app for providers to add, view, edit and delete patient records, backed by a Supabase (Postgres) database.
 
 ## Quickstart
 
@@ -71,7 +71,7 @@ Afterwards:
 - **Refine (`@refinedev/core`, `@refinedev/antd`, `@refinedev/supabase`):** owns server state (fetching, pagination, sorting, filters, mutations, cache invalidation), so the app has almost no hand-written data plumbing
 - **Ant Design 5:** complete component set (table, form, drawer, select) with accessible defaults; version 5 is the major `@refinedev/antd` supports
 - **React 18.3:** antd 5 officially supports React 16–18; on React 19 it logs a compatibility warning and its click effects fail
-- **Supabase (local, via the CLI in Docker):** real Postgres with a generated REST API, so the backend is the database schema itself; no server code to maintain
+- **Supabase (via the CLI in Docker):** real Postgres with a generated REST API, so the backend is the database schema itself; no server code to maintain
 - **Generated types (`npm run db:types`):** one source of truth for the patient shape, status values and state codes
 - **dayjs:** only to get today's date and to show "Date added" in local time; everywhere else dates are plain `YYYY-MM-DD` strings
 - **ESLint (`typescript-eslint` strict type-checked + React hooks rules), Prettier, Vitest:** linting, formatting and unit tests in one `npm run check`
@@ -101,7 +101,6 @@ One table, `patients` (`supabase/migrations/`):
 ## Decisions and assumptions
 
 - US-only addresses with a single street address line.
-- Local-only with no login: a writable patient database must not be public before authentication exists.
 - Patients can be deleted (hard delete) from the edit drawer after a confirmation. `truncate` stays revoked so the whole table can't be wiped through the API.
 - Any status can change to any other status.
 - The database enforces every rule; the form repeats them only to show clear messages next to each field. The form trims before saving.
