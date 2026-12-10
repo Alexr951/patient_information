@@ -22,7 +22,7 @@ create table public.patients (
     constraint patients_last_name_length check (char_length(last_name) between 1 and 100),
   date_of_birth date not null
     constraint patients_date_of_birth_not_before_1900 check (date_of_birth >= '1900-01-01')
-    constraint patients_date_of_birth_not_future check (date_of_birth <= current_date),
+    constraint patients_date_of_birth_not_future check (date_of_birth <= (now() at time zone 'Pacific/Kiritimati')::date),
   status public.patient_status not null,
   street_address text not null
     constraint patients_street_address_trimmed check (street_address !~ '^\s|\s$')

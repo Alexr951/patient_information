@@ -6,7 +6,6 @@ import {
   Card,
   Flex,
   Input,
-  Pagination,
   Table,
   Tag,
   type TableColumnsType,
@@ -19,7 +18,6 @@ import {
   patientStatusColors,
   patientStatusLabels,
 } from "./patientDisplay.ts";
-import { PatientsHeader } from "./PatientsHeader.tsx";
 
 function isPatientStatus(value: unknown): value is Enums<"patient_status"> {
   return Constants.public.Enums.patient_status.some(
@@ -45,7 +43,10 @@ function lastNameFilters(lastName: string): CrudFilter[] {
     {
       field: "last_name",
       operator: "contains",
-      value: trimmedLastName === "" ? undefined : trimmedLastName,
+      value:
+        trimmedLastName === ""
+          ? undefined
+          : trimmedLastName.replace(/[\\%_*]/g, "\\$&"),
     },
   ];
 }
@@ -112,74 +113,83 @@ function patientColumns(
   ];
 }
 
-export function PatientsTable({
-  createPatient,
-  editPatient,
-}: {
-  createPatient: () => void;
-  editPatient: (patientId: string) => void;
-}) {
-  const { tableProps, filters, sorters, setFilters, setCurrentPage } = useTable<
-    Tables<"patients">
-  >({
+export function usePatientsTable() {
+  const table = useTable<Tables<"patients">>({
     resource: "patients",
     pagination: { pageSize: 20 },
     sorters: { initial: [{ field: "last_name", order: "asc" }] },
   });
-
-  const pagination = { ...tableProps.pagination, itemRender: undefined };
+  const { currentPage, setCurrentPage, pageSize, result } = table;
 
   function searchByLastName(lastName: string) {
-    setFilters(lastNameFilters(lastName));
+    table.setFilters(lastNameFilters(lastName));
     setCurrentPage(1);
   }
 
+  function goToLastPageIfPastEnd() {
+    if (result.total === undefined) {
+      throw new Error("Patient count is not loaded");
+    }
+    const lastPage = Math.max(1, Math.ceil((result.total - 1) / pageSize));
+    if (currentPage > lastPage) {
+      setCurrentPage(lastPage);
+    }
+  }
+
+  return {
+    ...table,
+    pagination: {
+      ...table.tableProps.pagination,
+      itemRender: undefined,
+      showSizeChanger: false,
+      onChange: setCurrentPage,
+    },
+    searchByLastName,
+    goToLastPageIfPastEnd,
+  };
+}
+
+type PatientsTableProps = {
+  patientsTable: ReturnType<typeof usePatientsTable>;
+  createPatient: () => void;
+  editPatient: (patientId: string) => void;
+};
+
+export function PatientsTable({
+  patientsTable,
+  createPatient,
+  editPatient,
+}: PatientsTableProps) {
+  const { tableProps, filters, sorters, pagination, searchByLastName } =
+    patientsTable;
+
   return (
-    <>
+    <Card>
       <Flex
         justify="space-between"
-        align="end"
+        align="center"
         gap="middle"
         wrap
         style={{ marginBottom: 16 }}
       >
-        <PatientsHeader />
-        <Pagination {...pagination} onChange={setCurrentPage} />
-      </Flex>
-      <Card>
-        <Flex
-          justify="space-between"
-          align="center"
-          gap="middle"
-          wrap
-          style={{ marginBottom: 16 }}
-        >
-          <Input.Search
-            placeholder="Search by last name"
-            aria-label="Search by last name"
-            allowClear
-            onSearch={searchByLastName}
-            style={{ width: nameColumnWidth }}
-          />
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={createPatient}
-          >
-            New patient
-          </Button>
-        </Flex>
-        <Table
-          {...tableProps}
-          pagination={{ ...pagination, position: ["none"] }}
-          rowKey="id"
-          columns={patientColumns(filters, sorters, editPatient)}
-          scroll={{ x: "max-content" }}
+        <Input.Search
+          placeholder="Search by last name"
+          aria-label="Search by last name"
+          allowClear
+          onSearch={searchByLastName}
+          style={{ width: nameColumnWidth }}
         />
-      </Card>
-      <Flex justify="end" style={{ marginTop: 16 }}>
-        <Pagination {...pagination} onChange={setCurrentPage} />
+        <Button type="primary" icon={<PlusOutlined />} onClick={createPatient}>
+          New patient
+        </Button>
       </Flex>
-    </>
+      <Table
+        {...tableProps}
+        pagination={{ ...pagination, position: ["none"] }}
+        rowKey="id"
+        columns={patientColumns(filters, sorters, editPatient)}
+        scroll={{ x: "max-content" }}
+      />
+    </Card>
   );
 }

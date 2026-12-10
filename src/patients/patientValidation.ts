@@ -27,6 +27,8 @@ export const earliestDateOfBirth = "1900-01-01";
 
 const postalCodePattern = /^\d{5}(-\d{4})?$/;
 
+const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
+
 export function isValidPostalCode(postalCode: string): boolean {
   return postalCodePattern.test(postalCode);
 }
@@ -37,6 +39,9 @@ export function dateOfBirthError(
 ): string | undefined {
   if (dateOfBirth === "") {
     return undefined;
+  }
+  if (!isoDatePattern.test(dateOfBirth)) {
+    return "Enter a valid date";
   }
   if (dateOfBirth < earliestDateOfBirth) {
     return `Date of birth must be on or after ${earliestDateOfBirth}`;

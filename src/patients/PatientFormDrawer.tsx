@@ -39,12 +39,14 @@ type PatientFormDrawerProps = {
   title: string;
   drawerForm: ReturnType<typeof usePatientDrawerForm>;
   today: string;
+  onDeleted?: () => void;
 };
 
 export function PatientFormDrawer({
   title,
   drawerForm,
   today,
+  onDeleted,
 }: PatientFormDrawerProps) {
   const { drawerProps, formProps, saveButtonProps, deleteButtonProps, close } =
     drawerForm;
@@ -72,6 +74,7 @@ export function PatientFormDrawer({
               danger
               resource="patients"
               confirmTitle="Delete this patient permanently?"
+              onSuccess={onDeleted}
               successNotification={{
                 message: "Patient deleted",
                 type: "success",
