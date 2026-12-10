@@ -74,7 +74,10 @@ export function PatientFormDrawer({
               danger
               resource="patients"
               confirmTitle="Delete this patient permanently?"
-              onSuccess={onDeleted}
+              onSuccess={(response) => {
+                deleteButtonProps.onSuccess?.(response);
+                onDeleted?.();
+              }}
               successNotification={{
                 message: "Patient deleted",
                 type: "success",
