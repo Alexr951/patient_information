@@ -1,9 +1,8 @@
-import { DatePicker, Form, Input, Select, Typography } from "antd";
-import dayjs from "dayjs";
+import { Form, Input, Select, Typography } from "antd";
 import { Constants } from "../database.types.ts";
 import { patientStatusLabels, usStateNames } from "./patientDisplay.ts";
 import {
-  dateOfBirthError,
+  earliestDateOfBirth,
   patientFormRules,
   patientTextMaxLengths,
 } from "./patientValidation.ts";
@@ -17,16 +16,6 @@ const stateOptions = Constants.public.Enums.us_state.map((state) => ({
   value: state,
   label: `${state} (${usStateNames[state]})`,
 }));
-
-function toDatePickerProps(dateOfBirth: unknown) {
-  return {
-    value: typeof dateOfBirth === "string" ? dayjs(dateOfBirth) : null,
-  };
-}
-
-function fromDatePickerValue(date: unknown) {
-  return dayjs.isDayjs(date) ? date.format("YYYY-MM-DD") : undefined;
-}
 
 export function PatientFormFields({ today }: { today: string }) {
   const rules = patientFormRules(today);
@@ -53,16 +42,8 @@ export function PatientFormFields({ today }: { today: string }) {
         label="Date of birth"
         name="date_of_birth"
         rules={rules.date_of_birth}
-        getValueProps={toDatePickerProps}
-        normalize={fromDatePickerValue}
       >
-        <DatePicker
-          format="YYYY-MM-DD"
-          disabledDate={(date) =>
-            dateOfBirthError(date.format("YYYY-MM-DD"), today) !== undefined
-          }
-          style={{ width: "100%" }}
-        />
+        <Input type="date" min={earliestDateOfBirth} max={today} />
       </Form.Item>
       <Form.Item label="Status" name="status" rules={rules.status}>
         <Select options={statusOptions} placeholder="Select a status" />

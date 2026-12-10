@@ -58,6 +58,11 @@ export function PatientFormDrawer({
     <Drawer
       {...drawerProps}
       title={title}
+      afterOpenChange={(open) => {
+        if (!open) {
+          formProps.form.resetFields();
+        }
+      }}
       footer={
         <Flex justify="end" gap="small">
           {deleteButtonProps.recordItemId === undefined ? null : (

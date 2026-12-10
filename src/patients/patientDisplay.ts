@@ -79,20 +79,6 @@ export function formatPatientName(
   return `${patient.last_name}, ${givenNames}`;
 }
 
-export function calculateAge(dateOfBirth: string, today: string): number {
-  const yearsApart =
-    Number(today.slice(0, 4)) - Number(dateOfBirth.slice(0, 4));
-  const birthdayReached = today.slice(5) >= dateOfBirth.slice(5);
-  return birthdayReached ? yearsApart : yearsApart - 1;
-}
-
-export function formatDateOfBirthWithAge(
-  dateOfBirth: string,
-  today: string,
-): string {
-  return `${dateOfBirth} (${String(calculateAge(dateOfBirth, today))})`;
-}
-
 export function formatLocation(
   patient: Pick<Tables<"patients">, "city" | "state">,
 ): string {

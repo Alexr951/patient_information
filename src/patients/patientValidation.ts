@@ -35,6 +35,9 @@ export function dateOfBirthError(
   dateOfBirth: string,
   today: string,
 ): string | undefined {
+  if (dateOfBirth === "") {
+    return undefined;
+  }
   if (dateOfBirth < earliestDateOfBirth) {
     return `Date of birth must be on or after ${earliestDateOfBirth}`;
   }
